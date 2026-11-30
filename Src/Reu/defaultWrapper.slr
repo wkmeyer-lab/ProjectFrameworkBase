@@ -37,6 +37,7 @@ echo "Check ${SLURM_JOB_ID}.err for compute usage logs"
 #Calculate execution runtime
 ELAPSED=$(( SECONDS - START_TIME ))
 echo "=================================================="
-echo "Storage Used: " ls -lh ../../Output/
+echo "Storage Used: " 
+ls -lh ../../Output/
 echo "Total Elapsed Runtime: $((ELAPSED / 3600))h $(((ELAPSED % 3600) / 60))m $((ELAPSED % 60))s"
 echo "=================================================="
