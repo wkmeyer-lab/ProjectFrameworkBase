@@ -1,0 +1,43 @@
+#!/bin/bash
+
+#SBATCH --job-name=hawk_job #Sets the job name as displayed in the squeue monitoring tool
+#SBATCH --partition=hawkcpu #Directs the job to Lehigh's main CPU partition
+#SBATCH --nodes=1 #Allocates the job to a single compute node
+#SBATCH --ntasks=1 #Sets the number of tasks/processes to run (1 primary task)
+#SBATCH --cpus-per-task=4 #Allocates 4 CPU cores to the task for multithreading
+#SBATCH --mem=16G #Requests 16 Gigabytes of total RAM for the job
+#SBATCH --time=04:00:00 #Walltime limit for the job in HH:MM:SS format (max walltime on most partitions is 72:00:00)
+#SBATCH --output=logs/%x_%j.out #Directs standard output (stdout) to logs/jobname_jobID.out
+#SBATCH --error=logs/%x_%j.err #Directs standard error (stderr) to logs/jobname_jobID.err
+#SBATCH --mail-type=END,FAIL,TIME_OUT #Sends email notifications when the job ends, fails, or times out
+#SBATCH --mail-user=your_id@lehigh.edu #Target email address for job status notifications
+
+#Fail immediately if any command in the script errors out
+set -eo pipefail
+
+#Create log directory
+mkdir -p logs
+
+#Start wall-clock timer
+START_TIME=$SECONDS
+
+echo "=================================================="
+echo "Job ID:        ${SLURM_JOB_ID}"
+echo "Node List:     ${SLURM_JOB_NODELIST}"
+echo "Working Dir:   $(pwd)"
+echo "=================================================="
+
+module load python/3.13
+
+#Benchmark CPU and Max Memory Load
+echo "Executing the command '/usr/bin/time -v python fibonacci.py'"
+/usr/bin/time -v python fibonacci.py
+echo "Check ${SLURM_JOB_ID}.err for compute usage logs"
+
+#Calculate execution runtime
+ELAPSED=$(( SECONDS - START_TIME ))
+echo "=================================================="
+echo "Storage Used: " 
+ls -lh ../../Output/
+echo "Total Elapsed Runtime: $((ELAPSED / 3600))h $(((ELAPSED % 3600) / 60))m $((ELAPSED % 60))s"
+echo "=================================================="
